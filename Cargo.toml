@@ -25,6 +25,7 @@ derive_setters = "0.1.6"
 derive-where = "1.2.7"
 zbus = "5.1.1"
 glam = { version = "0.33.7", features = ["mint"] }
+directories = "6.0.0"
 ron = "0.11.0"
 map-range = "0.1.2"
 inotify = "0.11.0"

@@ -46,8 +46,10 @@ fn initial_state<State: ClientState>() -> State {
 	#[cfg(debug_assertions)]
 	let initial_state_path =
 		std::path::PathBuf::from("/tmp/asteroids_config").join(State::APP_ID.to_string() + ".ron");
+	#[cfg_attr(debug_assertions, allow(unused))]
+	use directories::BaseDirs;
 	#[cfg(not(debug_assertions))]
-	let initial_state_path = directories::BaseDirs::new()
+	let initial_state_path = BaseDirs::new()
 		.unwrap()
 		.config_dir()
 		.join(State::APP_ID)
