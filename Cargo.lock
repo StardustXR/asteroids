@@ -1622,7 +1622,7 @@ dependencies = [
 
 [[package]]
 name = "stardust-xr-asteroids"
-version = "0.53.0-rc.2"
+version = "0.53.0-rc.2.1"
 dependencies = [
  "bumpalo",
  "derive-where",
