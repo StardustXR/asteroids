@@ -3,7 +3,7 @@ use glam::{Quat, Vec2, Vec3};
 use stardust_xr_fusion::{
 	client::FrameInfo,
 	spatial::Transform,
-	types::{Color, QuatF, Timestamp, Vec2F, Vec3F},
+	types::{Color, Posef, QuatF, Timestamp, Vec2F, Vec3F},
 };
 use std::{any::Any, fmt::Debug, sync::Arc};
 
@@ -243,6 +243,14 @@ impl Mix for Vec3F {
 impl Mix for QuatF {
 	fn mix(&self, to: &Self, t: f32) -> Self {
 		Quat::from(*self).slerp(Quat::from(*to), t).into()
+	}
+}
+impl Mix for Posef {
+	fn mix(&self, to: &Self, t: f32) -> Self {
+		Posef {
+			position: self.position.mix(&to.position, t),
+			orientation: self.orientation.mix(&to.orientation, t),
+		}
 	}
 }
 impl Mix for Transform {
