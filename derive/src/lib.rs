@@ -67,7 +67,7 @@ pub fn derive_animatable(input: TokenStream) -> TokenStream {
 		let ty = &f.ty;
 		quote! {
 			if let ::core::option::Option::Some(from) = _transition.#part.0.take() {
-				(&#p::Probe::<#ty>::new()).step(
+				(&#p::Probe::<#ty>::new()).arrive(
 					&mut self.#member,
 					&from,
 					_transition.#part.1.as_ref().or(_animation.#part.as_ref()),

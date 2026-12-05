@@ -344,6 +344,8 @@ pub mod __private {
 		wait: f32,
 		tween: Tween<T>,
 		motion: Motion<T>,
+		/// from an `.appear(..)`, plays out to wherever the target goes instead of restarting
+		arrival: bool,
 	}
 	enum Motion<T> {
 		Eased {
@@ -373,7 +375,9 @@ pub mod __private {
 			Some(t) => *v != t.to,
 			None => *v != *old,
 		};
-		if moved {
+		if moved && let Some(t) = track.as_mut().filter(|t| t.arrival) {
+			t.to = v.clone();
+		} else if moved {
 			let prev = track.take();
 			*track = tween.map(|c| {
 				let wait = match &prev {
@@ -404,6 +408,7 @@ pub mod __private {
 					wait,
 					tween: c.clone(),
 					motion,
+					arrival: false,
 				}
 			});
 		}
@@ -451,6 +456,19 @@ pub mod __private {
 		}
 	}
 
+	pub fn arrive<T: PartialEq + Clone>(
+		v: &mut T,
+		from: &T,
+		tween: Option<&Tween<T>>,
+		track: &mut Option<Track<T>>,
+		now: Option<Timestamp>,
+	) {
+		step(v, from, tween, track, now);
+		if let Some(t) = track {
+			t.arrival = true;
+		}
+	}
+
 	pub struct AnimatedInner<I, T> {
 		pub inner: I,
 		pub tracks: T,
@@ -473,6 +491,14 @@ pub mod __private {
 			track: &mut Option<Track<T>>,
 			now: Option<Timestamp>,
 		);
+		fn arrive(
+			&self,
+			v: &mut T,
+			from: &T,
+			tween: Option<&Tween<T>>,
+			track: &mut Option<Track<T>>,
+			now: Option<Timestamp>,
+		);
 		fn assign(&self, v: &mut T, to: &Option<T>);
 	}
 	impl<T: PartialEq + Clone> ViaBlend<T> for Probe<T> {
@@ -486,6 +512,16 @@ pub mod __private {
 		) {
 			step(v, old, tween, track, now)
 		}
+		fn arrive(
+			&self,
+			v: &mut T,
+			from: &T,
+			tween: Option<&Tween<T>>,
+			track: &mut Option<Track<T>>,
+			now: Option<Timestamp>,
+		) {
+			arrive(v, from, tween, track, now)
+		}
 		fn assign(&self, v: &mut T, to: &Option<T>) {
 			if let Some(to) = to {
 				*v = to.clone();
@@ -497,6 +533,15 @@ pub mod __private {
 			&self,
 			_v: &mut T,
 			_old: &T,
+			_tween: Option<&Tween<T>>,
+			_track: &mut Option<Track<T>>,
+			_now: Option<Timestamp>,
+		) {
+		}
+		fn arrive(
+			&self,
+			_v: &mut T,
+			_from: &T,
 			_tween: Option<&Tween<T>>,
 			_track: &mut Option<Track<T>>,
 			_now: Option<Timestamp>,
@@ -691,6 +736,22 @@ mod tests {
 		// a target that moves every update restarts a duration curve, so it never leaves the start
 		assert_eq!(eased, 0.0);
 		assert!((0.8..1.0).contains(&shown), "{shown}");
+	}
+
+	#[test]
+	fn arrival_follows_a_moving_target() {
+		let c: Tween<f32> = linear(1.0).into_tween();
+		let mut track = None;
+		let mut v = 1.0;
+		arrive(&mut v, &0.0, Some(&c), &mut track, at(0.0));
+		let mut shown = v;
+		for (t, to, want) in [(0.5, 2.0, 1.0), (0.75, 4.0, 3.0), (1.0, 4.0, 4.0)] {
+			let mut v = to;
+			step(&mut v, &shown, None, &mut track, at(t));
+			assert_eq!(v, want, "at {t}");
+			shown = v;
+		}
+		assert!(track.is_none());
 	}
 
 	#[test]
