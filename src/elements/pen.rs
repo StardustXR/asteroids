@@ -14,7 +14,7 @@ use stardust_xr_fusion::{
 		color::{AlphaColor, Rgb, color_space::LinearRgb, rgba_linear},
 	},
 };
-use stardust_xr_molecules::input_action::{InputQueue, SimpleAction, SingleAction};
+use stardust_xr_molecules::input_action::{InputQueue, SingleAction};
 use std::f32::consts::{FRAC_PI_2, FRAC_PI_4};
 
 #[derive(Debug, Clone, Copy, Default)]
@@ -42,7 +42,6 @@ pub struct PenInner {
 	pointer_distance: f32,
 	input: InputQueue,
 	grab_action: SingleAction,
-	draw_action: SimpleAction,
 	drawing: bool,
 	erasing: bool,
 }
@@ -171,7 +170,6 @@ impl<State: ValidState> AnimatedElement<State> for Pen<State> {
 			input,
 			pointer_distance: 0.0,
 			grab_action: Default::default(),
-			draw_action: Default::default(),
 			drawing: false,
 			erasing: false,
 		})
@@ -227,13 +225,6 @@ impl<State: ValidState> AnimatedElement<State> for Pen<State> {
 			},
 		);
 
-		inner
-			.draw_action
-			.update(&inner.input, &|i| match i.input() {
-				InputDataType::Hand { data: h } => h.pinch_strength() > self.hand_draw_threshold,
-				_ => i.datamap_f32("select") > self.tip_draw_threshold,
-			});
-
 		let Some(actor) = inner.grab_action.actor().cloned() else {
 			if inner.grab_action.actor_stopped() {
 				(self.update.0)(state, PenState::Floating, self.pos, self.rot);
@@ -261,6 +252,12 @@ impl<State: ValidState> AnimatedElement<State> for Pen<State> {
 			InputDataType::Pointer { .. } => {
 				actor.datamap_f32("middle") > self.button_erase_threshold
 			}
+		};
+
+		// only the holder draws, another input's pinch would draw with the holder's open hand pressure
+		let (squeeze, threshold) = match actor.input() {
+			InputDataType::Hand { data: h } => (h.pinch_strength(), self.hand_draw_threshold),
+			_ => (actor.datamap_f32("select"), self.tip_draw_threshold),
 		};
 
 		let mut radius = None;
@@ -308,15 +305,8 @@ impl<State: ValidState> AnimatedElement<State> for Pen<State> {
 		} else if inner.erasing {
 			inner.erasing = false;
 			PenState::StoppedErasing
-		} else if !inner.draw_action.currently_acting().is_empty() {
-			let pressure = match actor.input() {
-				InputDataType::Hand { data: h } => h
-					.pinch_strength()
-					.map_range(self.hand_draw_threshold..1.0, 0.0..1.0),
-				_ => actor
-					.datamap_f32("select")
-					.map_range(self.tip_draw_threshold..1.0, 0.0..1.0),
-			};
+		} else if squeeze > threshold {
+			let pressure = squeeze.map_range(threshold..1.0, 0.0..1.0);
 			if !inner.drawing {
 				inner.drawing = true;
 				PenState::StartedDrawing(pressure)
