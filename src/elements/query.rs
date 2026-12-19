@@ -16,12 +16,12 @@ use stardust_xr_fusion::{
 };
 use tokio::sync::mpsc;
 
-pub trait QueryableInterfaces: Sized + 'static {
+pub trait QueryableInterfaces: Sized + Send + Sync + 'static {
 	fn interface_dependencies() -> Vec<InterfaceDependency>;
 	fn from_queried(interfaces: &[QueriedInterface]) -> Option<Self>;
 }
 
-trait QueryableInterface: Sized + 'static {
+trait QueryableInterface: Sized + Send + Sync + 'static {
 	fn interface_dependency() -> InterfaceDependency;
 	fn from_queried(interfaces: &[QueriedInterface]) -> Option<Self>;
 }
@@ -270,7 +270,7 @@ impl<State: ValidState, I: QueryableInterfaces> AnimatedElement<State> for Point
 
 #[derive(Handler)]
 pub struct PointsQueryInner {
-	tx: mpsc::UnboundedSender<QueryEvent<FieldSample>>,
+	pub(crate) tx: mpsc::UnboundedSender<QueryEvent<FieldSample>>,
 }
 impl PointsQueryHandlerHandler for PointsQueryInner {
 	async fn entered(

@@ -28,3 +28,4 @@ mod_expose!(stage_space);
 mod_expose!(text);
 mod_expose!(tracked);
 mod_expose!(turntable);
+mod_expose!(wire);
