@@ -80,8 +80,9 @@ impl<State: ValidState> AnimatedElement<State> for Button<State> {
 		)
 		.await?;
 		button.set_debug(self.debug);
-		info.child_space
-			.set_parent(button.touch_plane().root().spatial_ref().await?)?;
+		let root = button.touch_plane().root().spatial_ref().await?;
+		info.child_space.set_parent(root.clone())?;
+		info.child_space.set_transform(root, Transform::IDENTITY)?;
 		Ok((info.child_space, button, info.parent_space))
 	}
 
