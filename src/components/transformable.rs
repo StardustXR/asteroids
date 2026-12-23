@@ -457,21 +457,11 @@ impl TransformableHandler for TransformableNode {
 #[derive(Handler)]
 struct PoseableNode(Arc<TransformableCore>);
 impl PoseableHandler for PoseableNode {
-	async fn offset_relative_pose(
-		&self,
-		_ctx: gluon_ipc::Context,
-		reference: SpatialRef,
-		offset: Posef,
-	) {
+	async fn offset_pose(&self, _ctx: gluon_ipc::Context, reference: SpatialRef, offset: Posef) {
 		self.0.offset(reference, pose(offset)).await
 	}
 
-	async fn set_relative_pose(
-		&self,
-		_ctx: gluon_ipc::Context,
-		reference: SpatialRef,
-		pose: Posef,
-	) {
+	async fn set_pose(&self, _ctx: gluon_ipc::Context, reference: SpatialRef, pose: Posef) {
 		self.0.set(reference, self::pose(pose)).await
 	}
 }
@@ -479,7 +469,7 @@ impl PoseableHandler for PoseableNode {
 #[derive(Handler)]
 struct TranslatableNode(Arc<TransformableCore>);
 impl TranslatableHandler for TranslatableNode {
-	async fn offset_relative_translation(
+	async fn offset_translation(
 		&self,
 		_ctx: gluon_ipc::Context,
 		reference: SpatialRef,
@@ -488,7 +478,7 @@ impl TranslatableHandler for TranslatableNode {
 		self.0.offset(reference, translation(offset)).await
 	}
 
-	async fn set_relative_translation(
+	async fn set_translation(
 		&self,
 		_ctx: gluon_ipc::Context,
 		reference: SpatialRef,
@@ -501,7 +491,7 @@ impl TranslatableHandler for TranslatableNode {
 #[derive(Handler)]
 struct RotatableNode(Arc<TransformableCore>);
 impl RotatableHandler for RotatableNode {
-	async fn offset_relative_rotation(
+	async fn offset_rotation(
 		&self,
 		_ctx: gluon_ipc::Context,
 		reference: SpatialRef,
@@ -510,12 +500,7 @@ impl RotatableHandler for RotatableNode {
 		self.0.offset(reference, rotation(offset)).await
 	}
 
-	async fn set_relative_rotation(
-		&self,
-		_ctx: gluon_ipc::Context,
-		reference: SpatialRef,
-		rotation: QuatF,
-	) {
+	async fn set_rotation(&self, _ctx: gluon_ipc::Context, reference: SpatialRef, rotation: QuatF) {
 		self.0.set(reference, self::rotation(rotation)).await
 	}
 }
@@ -523,21 +508,11 @@ impl RotatableHandler for RotatableNode {
 #[derive(Handler)]
 struct ScalableNode(Arc<TransformableCore>);
 impl ScalableHandler for ScalableNode {
-	async fn offset_relative_scale(
-		&self,
-		_ctx: gluon_ipc::Context,
-		reference: SpatialRef,
-		offset: Vec3F,
-	) {
+	async fn offset_scale(&self, _ctx: gluon_ipc::Context, reference: SpatialRef, offset: Vec3F) {
 		self.0.offset(reference, scale(offset)).await
 	}
 
-	async fn set_relative_scale(
-		&self,
-		_ctx: gluon_ipc::Context,
-		reference: SpatialRef,
-		scale: Vec3F,
-	) {
+	async fn set_scale(&self, _ctx: gluon_ipc::Context, reference: SpatialRef, scale: Vec3F) {
 		self.0.set(reference, self::scale(scale)).await
 	}
 }

@@ -748,19 +748,8 @@ checksum = "899def5c37c4fd7b2664648c28120ecec138e4d395b459e5ca34f9cce2dd77fd"
 dependencies = [
  "cfg-if",
  "libc",
- "r-efi 5.3.0",
+ "r-efi",
  "wasip2",
-]
-
-[[package]]
-name = "getrandom"
-version = "0.4.3"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "300e883d756b2e4ec94e02791f39b04b522276138852cfc41d9fb7e904106099"
-dependencies = [
- "cfg-if",
- "libc",
- "r-efi 6.0.0",
 ]
 
 [[package]]
@@ -1335,12 +1324,6 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "69cdb34c158ceb288df11e18b4bd39de994f6657d83847bdffdbd7f346754b0f"
 
 [[package]]
-name = "r-efi"
-version = "6.0.0"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "f8dcc9c7d52a811697d2151c701e0d08956f92b0e24136cf4cf27b57a6a0d9bf"
-
-[[package]]
 name = "rand"
 version = "0.9.5"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -1366,7 +1349,7 @@ version = "0.9.5"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "76afc826de14238e6e8c374ddcc1fa19e374fd8dd986b0d2af0d02377261d83c"
 dependencies = [
- "getrandom 0.3.4",
+ "getrandom",
 ]
 
 [[package]]
@@ -1679,7 +1662,7 @@ dependencies = [
 [[package]]
 name = "stardust-xr-molecules"
 version = "0.53.0"
-source = "git+https://github.com/StardustXR/molecules.git?branch=refactor%2Ffloating-spatial#2eb09b89263c521438fe574b240b72299dadfcb8"
+source = "git+https://github.com/StardustXR/molecules.git?branch=refactor%2Ffloating-spatial#dba094f0057040e1e88b4c6abb15788bb03f7d70"
 dependencies = [
  "futures",
  "glam",
@@ -1699,7 +1682,7 @@ dependencies = [
 [[package]]
 name = "stardust-xr-molecules-protocols"
 version = "0.53.0"
-source = "git+https://github.com/StardustXR/molecules.git?branch=refactor%2Ffloating-spatial#2eb09b89263c521438fe574b240b72299dadfcb8"
+source = "git+https://github.com/StardustXR/molecules.git?branch=refactor%2Ffloating-spatial#dba094f0057040e1e88b4c6abb15788bb03f7d70"
 dependencies = [
  "gluon-ipc",
  "gluon-ipc-codegen",
@@ -1810,7 +1793,7 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "32497e9a4c7b38532efcdebeef879707aa9f794296a4f0244f6f69e9bc8574bd"
 dependencies = [
  "fastrand",
- "getrandom 0.4.3",
+ "getrandom",
  "once_cell",
  "rustix",
  "windows-sys",
