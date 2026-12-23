@@ -3,7 +3,7 @@ use futures::FutureExt;
 use gluon_ipc::{Handler, Node};
 use stardust_xr_fusion::{
 	Result,
-	spatial::{Spatial, SpatialRef},
+	spatial::{Spatial, SpatialRef, Transform},
 	suis::Chirality,
 	tracked::{TrackedExt, TrackedGuard, TrackedStateReceiverHandler},
 };
@@ -98,8 +98,10 @@ impl<State: ValidState + Debug> CustomElement<State> for Tracked<State> {
 		info: crate::CreateInnerInfo,
 	) -> Result<Self::Inner> {
 		let inner = TrackedInner::new(&self.name).await?;
+		let spatial_ref = inner.spatial_ref.get().unwrap().clone();
+		info.child_space.set_parent(spatial_ref.clone())?;
 		info.child_space
-			.set_parent(inner.spatial_ref.get().unwrap().clone())?;
+			.set_transform(spatial_ref, Transform::IDENTITY)?;
 		Ok((info.child_space.clone(), inner))
 	}
 
@@ -130,9 +132,9 @@ impl<State: ValidState + Debug> CustomElement<State> for Tracked<State> {
 			.take_if(|p| p.is_finished())
 			.and_then(|p| tokio::task::unconstrained(p).now_or_never());
 		if let Some(Ok(Ok(replacement))) = replacement {
-			_ = inner
-				.0
-				.set_parent(replacement.spatial_ref.get().unwrap().clone());
+			let spatial_ref = replacement.spatial_ref.get().unwrap().clone();
+			_ = inner.0.set_parent(spatial_ref.clone());
+			_ = inner.0.set_transform(spatial_ref, Transform::IDENTITY);
 			inner.1 = replacement;
 		}
 

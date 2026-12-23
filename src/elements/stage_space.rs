@@ -1,6 +1,7 @@
 use crate::{Context, CreateInnerInfo, ValidState, custom::CustomElement};
 use stardust_xr_fusion::{
 	Error,
+	spatial::Transform,
 	tracked::{Tracked, TrackedExt},
 };
 use std::fmt::Debug;
@@ -17,7 +18,9 @@ impl<State: ValidState> CustomElement<State> for StageSpace {
 		info: CreateInnerInfo,
 	) -> Result<Self::Inner, Self::Error> {
 		let stage_spatial = Tracked::stage_spatial().await?;
-		info.child_space.set_parent(stage_spatial)?;
+		info.child_space.set_parent(stage_spatial.clone())?;
+		info.child_space
+			.set_transform(stage_spatial, Transform::IDENTITY)?;
 		Ok(())
 	}
 	fn diff(&self, _old_self: &Self, _context: &Context, _inner: &mut Self::Inner) {}
