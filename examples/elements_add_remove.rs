@@ -171,6 +171,7 @@ fn make_list_item(index: usize, text: &String) -> impl Element<State> {
 			Text::new("-")
 				.character_height(size)
 				.align_x(XAlign::Center)
+				.align_y(YAlign::Center)
 				.pos([-0.05, 0.0, 0.0])
 				.build(),
 		)
@@ -178,6 +179,7 @@ fn make_list_item(index: usize, text: &String) -> impl Element<State> {
 			Text::new(text)
 				.character_height(size)
 				.align_x(XAlign::Left)
+				.align_y(YAlign::Center)
 				.build(),
 		)
 }
