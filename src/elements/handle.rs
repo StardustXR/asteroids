@@ -67,7 +67,7 @@ impl<State: ValidState> AnimatedElement<State> for Handle<State> {
 
 	async fn create_inner(&self, context: &Context, info: CreateInnerInfo) -> Result<Self::Inner> {
 		let content_root = info.child_space;
-		content_root.set_relative_transform(
+		content_root.set_transform(
 			info.parent_space.clone(),
 			Transform::from_translation(self.root_pos),
 		)?;
@@ -132,7 +132,7 @@ impl<State: ValidState> AnimatedElement<State> for Handle<State> {
 	fn diff(&self, old_self: &Self, _context: &Context, inner: &mut Self::Inner) {
 		if self.root_pos != old_self.root_pos {
 			// Update the position of the handle
-			let _ = inner.content_root.set_relative_transform(
+			let _ = inner.content_root.set_transform(
 				inner.parent.clone(),
 				Transform::from_translation(self.root_pos),
 			);

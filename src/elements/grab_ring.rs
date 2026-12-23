@@ -64,8 +64,7 @@ impl<State: ValidState> AnimatedElement<State> for GrabRing<State> {
 		.await?;
 		let content_root = info.child_space;
 		content_root.set_parent(anchor_space.clone())?;
-		content_root
-			.set_relative_transform(anchor_space.clone(), Transform::from_translation(self.pos))?;
+		content_root.set_transform(anchor_space.clone(), Transform::from_translation(self.pos))?;
 
 		let (field, _field_ref) = Field::new(
 			&context.stardust_client,
@@ -251,7 +250,7 @@ impl GrabRingInner {
 			.map(|transform| Vec3::from(transform.translation));
 		let new_pos = self.handle_grab(pos.into()).or(moved);
 		if let Some(new_pos) = new_pos.as_ref() {
-			let _ = self.content_root.set_relative_transform(
+			let _ = self.content_root.set_transform(
 				self.anchor_space.clone(),
 				Transform::from_translation(*new_pos),
 			);

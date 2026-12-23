@@ -32,7 +32,7 @@ impl<State: ValidState> AnimatedElement<State> for Lines {
 		info: CreateInnerInfo,
 	) -> Result<Self::Inner, Self::Error> {
 		info.child_space
-			.set_relative_transform(info.parent_space.clone(), self.transform)?;
+			.set_transform(info.parent_space.clone(), self.transform)?;
 		let lines = stardust_xr_fusion::drawable::Lines::new(
 			&context.stardust_client,
 			&info.child_space,

@@ -62,7 +62,7 @@ impl<State: ValidState> AnimatedElement<State> for Turntable<State> {
 		// the content parent only ever spins, so children ride on the platter
 		let content_parent = info.child_space;
 		content_parent.set_parent(root_spatial_ref.clone())?;
-		content_parent.set_relative_transform(
+		content_parent.set_transform(
 			root_spatial_ref.clone(),
 			PartialTransform::from_rotation(Quat::from_rotation_y(self.rotation)),
 		)?;
@@ -312,12 +312,10 @@ impl TurntableInner {
 		on_rotate: &OnRotate<State>,
 	) {
 		rotation += angle;
-		let _ = self
-			.content_parent
-			.set_relative_transform(
-				self.root_ref.clone(),
-				PartialTransform::from_rotation(Quat::from_rotation_y(rotation)),
-			);
+		let _ = self.content_parent.set_transform(
+			self.root_ref.clone(),
+			PartialTransform::from_rotation(Quat::from_rotation_y(rotation)),
+		);
 		(on_rotate.0)(state, rotation);
 	}
 	pub fn update<State: ValidState>(

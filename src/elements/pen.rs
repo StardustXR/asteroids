@@ -120,7 +120,7 @@ impl<State: ValidState> AnimatedElement<State> for Pen<State> {
 
 	async fn create_inner(&self, context: &Context, info: CreateInnerInfo) -> Result<Self::Inner> {
 		let content_root = info.child_space;
-		content_root.set_relative_transform(
+		content_root.set_transform(
 			info.parent_space.clone(),
 			Transform::from_translation_rotation(self.pos, self.rot),
 		)?;
@@ -177,7 +177,7 @@ impl<State: ValidState> AnimatedElement<State> for Pen<State> {
 
 	fn diff(&self, old: &Self, _context: &Context, inner: &mut Self::Inner) {
 		if self.pos != old.pos || self.rot != old.rot {
-			let _ = inner.content_root.set_relative_transform(
+			let _ = inner.content_root.set_transform(
 				inner.parent.clone(),
 				Transform::from_translation_rotation(self.pos, self.rot),
 			);
@@ -189,7 +189,7 @@ impl<State: ValidState> AnimatedElement<State> for Pen<State> {
 				length: self.length,
 				radius: self.thickness,
 			});
-			let _ = inner.field_root.set_relative_transform(
+			let _ = inner.field_root.set_transform(
 				inner.content_root_ref.clone(),
 				Transform::from_translation([0.0, self.length * 0.5, 0.0]),
 			);

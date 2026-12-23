@@ -81,14 +81,10 @@ impl<State: ValidState, F: Constrain> CustomElement<State> for BoundsTransformer
 
 		// Apply an initial transform from whatever the children measure right now.
 		let spatial_ref = info.child_space.spatial_ref().await?;
-		if let Ok(Ok(bounds)) = info
-			.child_space
-			.get_relative_bounding_box(spatial_ref.clone())
-			.await
-		{
+		if let Ok(Ok(bounds)) = info.child_space.get_bounding_box(spatial_ref.clone()).await {
 			let _ = info
 				.child_space
-				.set_relative_transform(info.parent_space.clone(), (self.constrain)(bounds));
+				.set_transform(info.parent_space.clone(), (self.constrain)(bounds));
 			last_bounds.send_replace(Some(bounds));
 		}
 
@@ -121,11 +117,8 @@ impl<State: ValidState, F: Constrain> CustomElement<State> for BoundsTransformer
 		let timeout_duration = Duration::from_secs_f32(info.delta * 2.0);
 
 		tokio::spawn(async move {
-			let Ok(Ok(Ok(bounds))) = timeout(
-				timeout_duration,
-				spatial.get_relative_bounding_box(spatial_ref),
-			)
-			.await
+			let Ok(Ok(Ok(bounds))) =
+				timeout(timeout_duration, spatial.get_bounding_box(spatial_ref)).await
 			else {
 				return;
 			};
@@ -141,7 +134,7 @@ impl<State: ValidState, F: Constrain> CustomElement<State> for BoundsTransformer
 				}
 			});
 			if changed {
-				let _ = spatial.set_relative_transform(parent, (constrain)(bounds));
+				let _ = spatial.set_transform(parent, (constrain)(bounds));
 			}
 		});
 	}
@@ -172,7 +165,8 @@ async fn asteroids_bounds_element() {
 		fn reify(
 			&self,
 			_context: &Context,
-			_tasks: impl Tasker<Self>, _props: (),
+			_tasks: impl Tasker<Self>,
+			_props: (),
 		) -> impl crate::Element<Self> {
 			let expected_bounds = BoundingBox {
 				center: [0.02, 0.5, 0.7].into(),

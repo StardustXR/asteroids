@@ -100,7 +100,7 @@ impl<State: ValidState> AnimatedElement<State> for Model {
 	async fn create_inner(&self, context: &Context, info: CreateInnerInfo) -> Result<Self::Inner> {
 		if self.transform != Transform::IDENTITY {
 			info.child_space
-				.set_relative_transform(info.parent_space.clone(), self.transform)?;
+				.set_transform(info.parent_space.clone(), self.transform)?;
 		}
 		ModelInner::create(context, info.child_space, info.parent_space, self).await
 	}

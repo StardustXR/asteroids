@@ -375,7 +375,7 @@ impl<State: ValidState, I: QueryableInterfaces> AnimatedElement<State> for Wire<
 		info: CreateInnerInfo,
 	) -> Result<Self::Inner, Self::Error> {
 		if self.offset != [0.0; 3].into() {
-			let _ = info.child_space.set_relative_transform(
+			let _ = info.child_space.set_transform(
 				info.parent_space.clone(),
 				Transform::from_translation(self.offset),
 			);
@@ -460,7 +460,7 @@ impl<State: ValidState, I: QueryableInterfaces> AnimatedElement<State> for Wire<
 	}
 	fn diff(&self, old_self: &Self, _context: &Context, inner: &mut Self::Inner) {
 		if self.offset != old_self.offset {
-			let _ = inner.root.set_relative_transform(
+			let _ = inner.root.set_transform(
 				inner.parent.clone(),
 				Transform::from_translation(self.offset),
 			);
@@ -670,7 +670,8 @@ impl<I: QueryableInterfaces> WireInner<I> {
 					if let WireMode::Connected {
 						id: connected,
 						sample,
-					} = &mut self.mode && *connected == id
+					} = &mut self.mode
+						&& *connected == id
 					{
 						*sample = new_sample;
 					} else if let Some(q) = self.cache.0.get_mut(&id) {

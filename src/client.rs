@@ -140,7 +140,14 @@ pub async fn run<State: ClientState>(resources: &[&std::path::Path]) -> Result<(
 
 	state.on_start(&context, root_tasker.clone());
 
-	let mut projector = Projector::create(&state, &context, root_tasker, rx, root, "/".into());
+	let mut projector = Projector::create(
+		&state,
+		&context,
+		root_tasker,
+		rx,
+		root.spatial_ref,
+		"/".into(),
+	);
 	let mut frame_awaiter = context.stardust_client.frame_receiver();
 	let mut sigterm = signal(SignalKind::terminate()).unwrap();
 

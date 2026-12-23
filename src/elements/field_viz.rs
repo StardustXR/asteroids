@@ -133,7 +133,7 @@ impl<State: ValidState> AnimatedElement<State> for FieldViz {
 
 	async fn create_inner(&self, context: &Context, info: CreateInnerInfo) -> Result<Self::Inner> {
 		let content_root = info.child_space;
-		content_root.set_relative_transform(info.parent_space.clone(), self.transform)?;
+		content_root.set_transform(info.parent_space.clone(), self.transform)?;
 
 		let lines = Lines::new(
 			&context.stardust_client,

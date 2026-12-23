@@ -84,7 +84,7 @@ impl<State: ValidState> AnimatedElement<State> for SplineRail<State> {
 	async fn create_inner(&self, context: &Context, info: CreateInnerInfo) -> Result<Self::Inner> {
 		if self.transform != Transform::IDENTITY {
 			info.child_space
-				.set_relative_transform(info.parent_space.clone(), self.transform)?;
+				.set_transform(info.parent_space.clone(), self.transform)?;
 		}
 		SplineRailInner::create(context, info, &self.spline).await
 	}

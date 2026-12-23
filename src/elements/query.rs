@@ -647,7 +647,7 @@ async fn asteroids_beam_query_element() {
 	};
 	use stardust_xr_molecules::{
 		derezzable::protocol::Derezzable as DerezzableProxy,
-		lines::{LineExt, line_from_points, shape},
+		lines::{LineExt, circle, line_from_points, shape},
 	};
 
 	#[derive(Serialize, Deserialize)]
@@ -655,8 +655,6 @@ async fn asteroids_beam_query_element() {
 		targets: [Posef; 3],
 		#[serde(skip)]
 		derezzables: BeamQueryCache<(DerezzableProxy,)>,
-		#[serde(skip)]
-		positions: FxHashMap<QueryableId, Vec3>,
 	}
 	impl Default for TestState {
 		fn default() -> Self {
@@ -666,7 +664,6 @@ async fn asteroids_beam_query_element() {
 					..Default::default()
 				}),
 				derezzables: BeamQueryCache::default(),
-				positions: FxHashMap::default(),
 			}
 		}
 	}
@@ -679,35 +676,12 @@ async fn asteroids_beam_query_element() {
 	impl crate::Reify for TestState {
 		fn reify(
 			&self,
-			context: &Context,
-			tasks: impl Tasker<Self>,
+			_context: &Context,
+			_tasks: impl Tasker<Self>,
 			_props: (),
 		) -> impl crate::Element<Self> {
 			let origin = Vec3::new(0.0, 0.0, -0.5);
 			let length = 1.0;
-
-			// the beam hangs off an identity spatial under the client root, so root space is beam space
-			let locate = {
-				let client = context.stardust_client.clone();
-				let tasks = tasks.clone();
-				move |id: QueryableId, spatial: SpatialRef| {
-					let client = client.clone();
-					tasks.spawn(
-						async move {
-							client
-								.spatial_interface()
-								.get_relative_transform(client.root().clone(), spatial)
-								.await
-						},
-						move |_, s: &mut Self, t| {
-							if let (Ok(Ok(t)), true) = (t, s.derezzables.0.contains_key(&id)) {
-								s.positions.insert(id, t.translation.into());
-							}
-						},
-					);
-				}
-			};
-			let locate_moved = locate.clone();
 
 			let target = Shape::Box {
 				size: [0.05; 3].into(),
@@ -729,40 +703,10 @@ async fn asteroids_beam_query_element() {
 			Spatial::default()
 				.build()
 				.child(
-					BeamQuery::new(
-						origin,
-						Vec3::Y,
-						move |s: &mut Self, id, field, spatial, interfaces, ray| {
-							locate(id, spatial.clone());
-							s.derezzables.0.insert(
-								id,
-								IntersectedQueryable {
-									spatial,
-									field,
-									interfaces,
-									ray,
-								},
-							);
-						},
-						|s: &mut Self, id, interfaces| {
-							if let Some(q) = s.derezzables.0.get_mut(&id) {
-								q.interfaces = interfaces;
-							}
-						},
-						move |s: &mut Self, id, ray| {
-							if let Some(q) = s.derezzables.0.get_mut(&id) {
-								q.ray = ray;
-								locate_moved(id, q.spatial.clone());
-							}
-						},
-						|s: &mut Self, id| {
-							s.derezzables.0.remove(&id);
-							s.positions.remove(&id);
-						},
-					)
-					.max_length(length)
-					.margin(0.2)
-					.build(),
+					BeamQuery::new_cached(origin, Vec3::Y, |s: &mut Self| &mut s.derezzables)
+						.max_length(length)
+						.margin(0.2)
+						.build(),
 				)
 				.child(
 					Lines::new(
@@ -771,15 +715,16 @@ async fn asteroids_beam_query_element() {
 								.color(rgba_linear!(1.0, 0.1, 0.1, 1.0))
 								.thickness(0.005),
 						)
-						.chain(self.derezzables.0.iter().filter_map(|(id, q)| {
-							Some(
-								line_from_points(vec![
-									origin + Vec3::Y * q.ray.deepest_point_distance,
-									*self.positions.get(id)?,
-								])
-								.color(rgba_linear!(0.1, 1.0, 0.1, 1.0))
-								.thickness(0.003),
-							)
+						.chain(self.derezzables.0.values().map(|q| {
+							let mut ring = circle(32, 0.0, q.ray.min_distance.max(0.01));
+							for p in &mut ring.points {
+								p.point = (Vec3::from(p.point)
+									+ origin
+									+ Vec3::Y * q.ray.deepest_point_distance)
+									.into();
+							}
+							ring.color(rgba_linear!(0.1, 1.0, 0.1, 1.0))
+								.thickness(0.003)
 						})),
 					)
 					.build(),

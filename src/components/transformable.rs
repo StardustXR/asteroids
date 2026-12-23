@@ -395,10 +395,10 @@ impl TransformableCore {
 	async fn frames(&self, reference: SpatialRef) -> Option<(Transform, Transform, Transform)> {
 		let (reference_in_parent, parent_in_reference, local) = tokio::join!(
 			self.spatial_interface
-				.get_relative_transform(self.parent.clone(), reference.clone()),
+				.get_transform(self.parent.clone(), reference.clone()),
 			self.spatial_interface
-				.get_relative_transform(reference, self.parent.clone()),
-			self.spatial.get_relative_transform(self.parent.clone()),
+				.get_transform(reference, self.parent.clone()),
+			self.spatial.get_transform(self.parent.clone()),
 		);
 		Some((
 			reference_in_parent.ok()?.ok()?,
@@ -435,7 +435,7 @@ impl TransformableCore {
 #[derive(Handler)]
 struct TransformableNode(Arc<TransformableCore>);
 impl TransformableHandler for TransformableNode {
-	async fn offset_relative_transform(
+	async fn offset_transform(
 		&self,
 		_ctx: gluon_ipc::Context,
 		reference: SpatialRef,
@@ -444,7 +444,7 @@ impl TransformableHandler for TransformableNode {
 		self.0.offset(reference, offset_transform).await
 	}
 
-	async fn set_relative_transform(
+	async fn set_transform(
 		&self,
 		_ctx: gluon_ipc::Context,
 		reference: SpatialRef,

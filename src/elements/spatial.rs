@@ -21,7 +21,7 @@ impl<State: ValidState> AnimatedElement<State> for Spatial {
 	) -> Result<Self::Inner, Self::Error> {
 		if self.0 != Transform::IDENTITY {
 			info.child_space
-				.set_relative_transform(info.parent_space.clone(), self.0)?;
+				.set_transform(info.parent_space.clone(), self.0)?;
 		}
 		Ok((info.child_space, info.parent_space))
 	}

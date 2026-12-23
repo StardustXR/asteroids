@@ -75,7 +75,7 @@ pub trait Transformable: Sized {
 	fn transform_mut(&mut self) -> &mut Transform;
 	fn apply_transform(&self, other: &Self, spatial: &Spatial, parent: &SpatialRef) {
 		if self.transform() != other.transform() {
-			let _ = spatial.set_relative_transform(parent.clone(), *self.transform());
+			let _ = spatial.set_transform(parent.clone(), *self.transform());
 		}
 	}
 

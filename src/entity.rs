@@ -395,7 +395,7 @@ impl<State: ValidState, C: Component<State>> AnimatedElement<State> for Entity<S
 			.set_parent(anchor_space.clone())
 			.map_err(AnyError::new)?;
 		spatial
-			.set_relative_transform(anchor_space.clone(), self.transform)
+			.set_transform(anchor_space.clone(), self.transform)
 			.map_err(AnyError::new)?;
 
 		let (field, _field_ref) = Field::new(client, &spatial, self.field_shape.clone())
